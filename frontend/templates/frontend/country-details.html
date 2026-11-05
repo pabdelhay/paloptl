@@ -286,18 +286,16 @@
     function plot_historical(data){
         var chart = am4core.create('historical-info', am4charts.XYChart);
         chart.zoomOutButton.disabled = true;
-        chart.numberFormatter.bigNumberPrefixes = [
+        var longScalePrefixes = [
             {"number": 1e+3, "suffix": "K"},
             {"number": 1e+6, "suffix": "Mi"},
-            {"number": 1e+9, "suffix": "Bi"},
-            {"number": 1e+12, "suffix": "Tri"},
-            {"number": 1e+15, "suffix": "Qua"}
-            /*{"number": 1e+18, "suffix": "E"},
-            {"number": 1e+21, "suffix": "Z"},
-            {"number": 1e+24, "suffix": "Y"}*/
-        ]
+            {"number": 1e+9, "suffix": "{% trans 'billion' %}"},
+            {"number": 1e+12, "suffix": "{% trans 'trillion' %}"},
+            {"number": 1e+15, "suffix": "{% trans 'quadrillion' %}"}
+        ];
+        chart.numberFormatter.bigNumberPrefixes = longScalePrefixes;
 
-        chart.paddingTop = 50;
+        chart.paddingTop = 70;
         chart.maskBullets = false;  // allow bullets to go out of plot area
         chart.colors.step = 2;
         chart.colors.list = [
@@ -322,7 +320,11 @@
         var yAxis = chart.yAxes.push(new am4charts.ValueAxis());
         yAxis.min = 0;
         yAxis.numberFormatter.numberFormat = "#. a";
+        yAxis.numberFormatter.bigNumberPrefixes = longScalePrefixes;
         yAxis.renderer.grid.template.disabled = true;
+        yAxis.renderer.labels.template.fontSize = 11;
+        yAxis.renderer.labels.template.wrap = true;
+        yAxis.renderer.labels.template.maxWidth = 120;
 
         function createSeries(value, name) {
             var series = chart.series.push(new am4charts.ColumnSeries())
@@ -331,15 +333,22 @@
             series.name = name
 
             // Tooltip
-            series.columns.template.tooltipText = "[{categoryX}: bold]{valueY.formatNumber('#,###')}[/]";
+            series.columns.template.tooltipText = "[{categoryX}: bold]{valueY.formatNumber('#.# a')}[/]\n{valueY.formatNumber('#,###')}";
 
             // Label
             var bullet = series.bullets.push(new am4charts.LabelBullet());
             bullet.interactionsEnabled = false;
-            bullet.dy = -20;
-            bullet.fontSize = 12;
+            bullet.dy = -34;
+            bullet.fontSize = 11;
             bullet.label.verticalCenter = 'top';
-            bullet.label.text = "{valueY.formatNumber('#.# a')}";
+            bullet.label.adapter.add('text', function(text, target) {
+                if (!target.dataItem || target.dataItem.valueY == null) {
+                    return text;
+                }
+                var formatted = chart.numberFormatter.format(target.dataItem.valueY, '#.# a');
+                return formatted.replace(' ', '\n');
+            });
+            bullet.label.textAlign = 'middle';
             bullet.label.fill = am4core.color('#0f2843');
             bullet.label.truncate = false;
 
@@ -740,6 +749,11 @@
                 </h3>
                 <div class="header-currency">
                     {% trans "All values in" %} <strong class="budget-currency">{{ last_budget.get_currency_display }}</strong>
+                    {% if last_data_update %}
+                    <div class="data-updated">
+                        {% blocktrans with updated=last_data_update|date:"d/m/Y" %}Data updated on {{ updated }}{% endblocktrans %}
+                    </div>
+                    {% endif %}
                 </div>
             </div>
             <div class="col-4 right">
@@ -769,6 +783,12 @@
             <div class="row">
                 <div class="col-12">
                     <div id="historical-info"></div>
+                    <div class="chart-footnotes">
+                        {% if last_data_update %}
+                        <p class="data-updated">{% blocktrans with updated=last_data_update|date:"d/m/Y" %}Data updated on {{ updated }}{% endblocktrans %}</p>
+                        {% endif %}
+                        <p class="chart-scale-note">* {% trans "Long scale: thousand million = 10⁹; billion = 10¹²" %}</p>
+                    </div>
                 </div>
             </div>
         </div>

@@ -19,9 +19,9 @@ am4core.ready(async function () {
     chart.numberFormatter.bigNumberPrefixes = [
         {"number": 1e+3, "suffix": "K"},
         {"number": 1e+6, "suffix": "Mi"},
-        {"number": 1e+9, "suffix": "Bi"},
-        {"number": 1e+12, "suffix": "Tri"},
-        {"number": 1e+15, "suffix": "Qua"}
+        {"number": 1e+9, "suffix": "mil milhões"},
+        {"number": 1e+12, "suffix": "biliões"},
+        {"number": 1e+15, "suffix": "mil biliões"}
     ]
     chart.maskBullets = false;
 
@@ -39,6 +39,10 @@ am4core.ready(async function () {
     var  valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
     valueAxis.min = 0;
     valueAxis.numberFormatter.numberFormat = "#. a";
+    valueAxis.numberFormatter.bigNumberPrefixes = chart.numberFormatter.bigNumberPrefixes;
+    valueAxis.renderer.labels.template.fontSize = 11;
+    valueAxis.renderer.labels.template.wrap = true;
+    valueAxis.renderer.labels.template.maxWidth = 120;
     valueAxis.renderer.grid.template.disabled = true;
     //valueAxis.title.text = "Expenditure (M)";
 
@@ -50,7 +54,7 @@ am4core.ready(async function () {
     }
 
     // Create series
-    function createSeries(field, name, width, dx, label_dy = -15, label_color = "#000000") {
+    function createSeries(field, name, width, dx, label_dy = -32, label_color = "#000000") {
         var series = chart.series.push(new am4charts.ColumnSeries());
         series.dataFields.valueY = field;
         series.dataFields.categoryX = "year";
@@ -71,7 +75,14 @@ am4core.ready(async function () {
         bullet.dy = label_dy;
         bullet.fontSize = 11.5;
         bullet.label.verticalCenter = 'top';
-        bullet.label.text = "{valueY.formatNumber('#.# a')}";
+        bullet.label.adapter.add("text", function (text, target) {
+            if (!target.dataItem || target.dataItem.valueY == null) {
+                return text;
+            }
+            var formatted = chart.numberFormatter.format(target.dataItem.valueY, "#.# a");
+            return formatted.replace(" ", "\n");
+        });
+        bullet.label.textAlign = "middle";
         bullet.label.fill = am4core.color(`${label_color}`);
         bullet.label.truncate = false;
     }

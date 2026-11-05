@@ -233,6 +233,7 @@ TREEMAP_EXECUTION_COLORS_HOVER = {
 }
 
 TWITTER_URL = 'https://twitter.com/ProPALOP'
+BLOG_URL = 'https://paloptl-blog.blogspot.com/'
 FACEBOOK_URL = 'https://www.facebook.com/propalop.tl/'
 INSTAGRAM_URL = 'https://www.instagram.com/propaloptlisc/'
 YOUTUBE_URL = 'https://www.youtube.com/channel/UCqQShed9k1_1tQqqduF_tcg'

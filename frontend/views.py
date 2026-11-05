@@ -94,6 +94,7 @@ class CountryView(SingleObjectMixin, View):
             'country': country,
             'budgets': budgets,
             'last_budget': last_budget,
+            'last_data_update': country.get_last_data_update(),
             'budgets_serialized': json.dumps(budgets_serialized),
             'treemap_colors_map': json.dumps(settings.TREEMAP_EXECUTION_COLORS_HOVER),
             'tutorial': COUNTRY_DETAILS_TUTORIAL
@@ -116,7 +117,9 @@ class TestView(View):
 
 class ExpensesAndRevenues(View, ):
     def get(self, request, *args, **kwargs):
+        country = Country.objects.get(slug=self.kwargs.get("slug"))
         cn = {
-            "country": Country.objects.get(slug=self.kwargs.get("slug"))
+            "country": country,
+            "last_data_update": country.get_last_data_update(),
         }
         return render(request, 'frontend/expenses-and-revenues.html', context=cn)

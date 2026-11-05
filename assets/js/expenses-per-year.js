@@ -46,9 +46,9 @@ chart.numberFormatter.numberFormat = "#.a";
 chart.numberFormatter.bigNumberPrefixes = [
             {"number": 1e+3, "suffix": "K"},
             {"number": 1e+6, "suffix": "Mi"},
-            {"number": 1e+9, "suffix": "Bi"},
-            {"number": 1e+12, "suffix": "Tri"},
-            {"number": 1e+15, "suffix": "Qua"}
+            {"number": 1e+9, "suffix": "mil milhões"},
+            {"number": 1e+12, "suffix": "biliões"},
+            {"number": 1e+15, "suffix": "mil biliões"}
             /*{"number": 1e+18, "suffix": "E"},
             {"number": 1e+21, "suffix": "Z"},
             {"number": 1e+24, "suffix": "Y"}*/

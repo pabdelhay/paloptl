@@ -35,18 +35,16 @@
     {% block header %}
         <div class="header">
             <div class="container">
-                <div class="row upper-row middle">
-                    <div class="col-6">
-                        <div class="row logos">
-                            <div class="col-6 ml-0">
-                                <img src="{% static 'img/logo-propaloptl-pt.png' %}" class="logo-propaloptl" alt="Logo Pro PALOP-TL ISC" />
-                            </div>
-                            <div class="col-6">
-                                <img src="{% static 'img/logo-paloptl-ue.png' %}" class="logo-ue" alt="Logo PALOP-TL UE" />
-                            </div>
-                        </div>
+                <div class="header-top">
+                    <div class="logos">
+                        <img src="{% static 'img/logo-propaloptl-pt.png' %}" class="logo-propaloptl" alt="Logo Pro PALOP-TL ISC" />
+                        <img src="{% static 'img/logo-paloptl-ue.png' %}" class="logo-ue" alt="Logo PALOP-TL UE" />
                     </div>
-                    <div class="col-6 right">
+                    <div class="header-nav">
+                        <a class="header-cta header-cta-blog" href="{% get_social_network_url 'blog' %}" target="_blank" rel="noopener noreferrer">
+                            {% trans "Access the analysis blog" %}
+                            <span class="material-icons" aria-hidden="true">open_in_new</span>
+                        </a>
                         {% include 'frontend/language-selector.component.html' %}
                     </div>
                 </div>

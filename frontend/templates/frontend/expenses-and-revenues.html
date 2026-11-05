@@ -1,5 +1,5 @@
 {% extends 'frontend/base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
 <style>
@@ -49,5 +49,11 @@
 </div>
 <div class="container">
     <div id="chartdiv"></div>
+    <div class="chart-footnotes">
+        {% if last_data_update %}
+        <p class="data-updated">{% blocktrans with updated=last_data_update|date:"d/m/Y" %}Data updated on {{ updated }}{% endblocktrans %}</p>
+        {% endif %}
+        <p class="chart-scale-note">* {% trans "Long scale: thousand million = 10⁹; billion = 10¹²" %}</p>
+    </div>
 </div>
 {% endblock %}

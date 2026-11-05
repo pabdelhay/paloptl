@@ -1,0 +1,196 @@
+System check identified some issues:
+
+WARNINGS:
+budget.Expense.inferred_fields: (fields.W904) django.contrib.postgres.fields.JSONField is deprecated. Support for it (except in historical migrations) will be removed in Django 4.0.
+	HINT: Use django.db.models.JSONField instead.
+budget.Expense.inferred_values: (fields.W904) django.contrib.postgres.fields.JSONField is deprecated. Support for it (except in historical migrations) will be removed in Django 4.0.
+	HINT: Use django.db.models.JSONField instead.
+budget.Revenue.inferred_fields: (fields.W904) django.contrib.postgres.fields.JSONField is deprecated. Support for it (except in historical migrations) will be removed in Django 4.0.
+	HINT: Use django.db.models.JSONField instead.
+budget.Revenue.inferred_values: (fields.W904) django.contrib.postgres.fields.JSONField is deprecated. Support for it (except in historical migrations) will be removed in Django 4.0.
+	HINT: Use django.db.models.JSONField instead.
+
+System check identified 4 issues (0 silenced).
+[04/Nov/2026 18:08:50] "GET / HTTP/1.1" 200 50115
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54582)
+Traceback (most recent call last):
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 747, in __init__
+    self.handle()
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\core\servers\basehttp.py", line 174, in handle
+    self.handle_one_request()
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\core\servers\basehttp.py", line 182, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socket.py", line 705, in readinto
+    return self._sock.recv_into(b)
+ConnectionResetError: [WinError 10054] Foi forçado o cancelamento de uma conexão existente pelo host remoto
+----------------------------------------
+[04/Nov/2026 18:08:57] "GET /angola/ HTTP/1.1" 200 88231
+Internal Server Error: /cabo-verde/
+Traceback (most recent call last):
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\core\handlers\exception.py", line 47, in inner
+    response = get_response(request)
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\core\handlers\base.py", line 181, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\views\generic\base.py", line 70, in view
+    return self.dispatch(request, *args, **kwargs)
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\views\generic\base.py", line 98, in dispatch
+    return handler(request, *args, **kwargs)
+  File "C:\Development\paloptl-ebudgets\frontend\views.py", line 73, in get
+    summary = last_budget.summary
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\db\models\fields\related_descriptors.py", line 421, in __get__
+    raise self.RelatedObjectDoesNotExist(
+apps.budget.models.budget.Budget.summary.RelatedObjectDoesNotExist: Budget has no summary.
+[04/Nov/2026 18:08:58] "GET /cabo-verde/ HTTP/1.1" 500 95066
+[04/Nov/2026 18:08:58] "GET /timor-leste/ HTTP/1.1" 200 87842
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 64842)
+Traceback (most recent call last):
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 747, in __init__
+    self.handle()
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\core\servers\basehttp.py", line 174, in handle
+    self.handle_one_request()
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\core\servers\basehttp.py", line 182, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socket.py", line 705, in readinto
+    return self._sock.recv_into(b)
+ConnectionResetError: [WinError 10054] Foi forçado o cancelamento de uma conexão existente pelo host remoto
+----------------------------------------
+[04/Nov/2026 18:09:17] "GET /angola/ HTTP/1.1" 200 88230
+[04/Nov/2026 18:09:17] "GET /mozambique/ HTTP/1.1" 200 88036
+[04/Nov/2026 18:09:18] "GET /timor-leste/ HTTP/1.1" 200 87842
+[04/Nov/2026 18:09:18] "GET /sao-tome-e-principe/ HTTP/1.1" 200 88098
+[04/Nov/2026 18:09:18] "GET /guinea-bissau/ HTTP/1.1" 200 86835
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 63474)
+Traceback (most recent call last):
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socketserver.py", line 747, in __init__
+    self.handle()
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\core\servers\basehttp.py", line 174, in handle
+    self.handle_one_request()
+  File "C:\Development\paloptl-ebudgets\.venv-p10\lib\site-packages\django\core\servers\basehttp.py", line 182, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+  File "C:\Users\Pablo\AppData\Local\Programs\Python\Python310\lib\socket.py", line 705, in readinto
+    return self._sock.recv_into(b)
+ConnectionResetError: [WinError 10054] Foi forçado o cancelamento de uma conexão existente pelo host remoto
+----------------------------------------
+[04/Nov/2026 18:09:25] "GET / HTTP/1.1" 200 49509
+[04/Nov/2026 18:09:25] "GET /static/css/font.css HTTP/1.1" 200 369
+[04/Nov/2026 18:09:25] "GET /static/js/common.js HTTP/1.1" 200 761
+[04/Nov/2026 18:09:25] "GET /static/js/handlebars-helpers.js HTTP/1.1" 200 1589
+[04/Nov/2026 18:09:25] "GET /static/img/logo-propaloptl-pt.png HTTP/1.1" 200 162162
+[04/Nov/2026 18:09:25] "GET /static/img/logo-paloptl-ue.png HTTP/1.1" 200 58624
+[04/Nov/2026 18:09:25] "GET /media/countries/angola.gif HTTP/1.1" 200 11549
+[04/Nov/2026 18:09:25] "GET /static/external/introjs/intro.min.js HTTP/1.1" 200 51029
+[04/Nov/2026 18:09:25] "GET /static/css/simple-grid.css HTTP/1.1" 200 2917
+[04/Nov/2026 18:09:25] "GET /media/countries/guinea-bissau.gif HTTP/1.1" 200 8840
+[04/Nov/2026 18:09:25] "GET /media/countries/cabo-verde.gif HTTP/1.1" 200 12549
+[04/Nov/2026 18:09:25] "GET /static/external/introjs/introjs.min.css HTTP/1.1" 200 8011
+[04/Nov/2026 18:09:25] "GET /static/css/frontend.css HTTP/1.1" 200 53581
+[04/Nov/2026 18:09:25] "GET /static/external/jquery-3.5.1.min.js HTTP/1.1" 200 89478
+[04/Nov/2026 18:09:25] "GET /static/js/avatar_index.js HTTP/1.1" 200 4813
+[04/Nov/2026 18:09:25] "GET /static/debug_toolbar/css/toolbar.css HTTP/1.1" 200 14984
+[04/Nov/2026 18:09:26] "GET /media/countries/sao-tome-e-principe.gif HTTP/1.1" 200 9094
+[04/Nov/2026 18:09:26] "GET /media/countries/mozambique.gif HTTP/1.1" 200 13521
+[04/Nov/2026 18:09:26] "GET /media/countries/timor-leste.gif HTTP/1.1" 200 9665
+[04/Nov/2026 18:09:26] "GET /media/attachments/thumbnails/Captura_de_tela_2023-03-03_165212.png HTTP/1.1" 200 59918
+[04/Nov/2026 18:09:26] "GET /media/attachments/thumbnails/Captura_de_tela_2023-03-06_114954_YJ9MC0Q.png HTTP/1.1" 200 169078
+[04/Nov/2026 18:09:26] "GET /media/attachments/thumbnails/Captura_de_tela_2023-03-01_190402_hk8mnGl.png HTTP/1.1" 200 26725
+[04/Nov/2026 18:09:26] "GET /media/attachments/thumbnails/Captura_de_tela_2023-03-03_165212_nzgo2Pd.png HTTP/1.1" 200 59918
+[04/Nov/2026 18:09:26] "GET /static/img/logos_ods.png HTTP/1.1" 200 110597
+[04/Nov/2026 18:09:26] "GET /static/img/icon_facebook.png HTTP/1.1" 200 1234
+[04/Nov/2026 18:09:26] "GET /static/img/icon_youtube.png HTTP/1.1" 200 1313
+[04/Nov/2026 18:09:26] "GET /static/img/icon_twitter.png HTTP/1.1" 200 1405
+[04/Nov/2026 18:09:26] "GET /static/img/icon_instagram.png HTTP/1.1" 200 1473
+[04/Nov/2026 18:09:26] "GET /static/debug_toolbar/js/toolbar.js HTTP/1.1" 200 12791
+[04/Nov/2026 18:09:26] "GET /static/debug_toolbar/img/ajax-loader.gif HTTP/1.1" 200 404
+[04/Nov/2026 18:09:26] "GET /static/img/hero-bg.png HTTP/1.1" 200 99646
+[04/Nov/2026 18:09:26] "GET /static/img/texture-1.png HTTP/1.1" 200 9207
+[04/Nov/2026 18:09:26] "GET /static/debug_toolbar/css/print.css HTTP/1.1" 200 41
+[04/Nov/2026 18:09:26] "GET /media/attachments/thumbnails/report-cover-results-2021-en.jpg HTTP/1.1" 200 970199
+[04/Nov/2026 18:09:26] "GET /media/attachments/thumbnails/report-cover-methodology-en.jpg HTTP/1.1" 200 1123355
+[04/Nov/2026 18:09:26] "GET /media/attachments/thumbnails/report-cover-questions-en.jpg HTTP/1.1" 200 1130357
+[04/Nov/2026 18:09:26] "GET /static/css/fonts/Cera%20Pro.otf HTTP/1.1" 200 324324
+[04/Nov/2026 18:09:26] "GET /avatar/container/ HTTP/1.1" 200 1203
+[04/Nov/2026 18:09:26] "GET /avatar/interface/ HTTP/1.1" 200 719
+[04/Nov/2026 18:09:26] "GET /static/assets/show_icon.png HTTP/1.1" 200 6708
+[04/Nov/2026 18:09:26] "GET /static/assets/hide_icon.png HTTP/1.1" 200 7467
+[04/Nov/2026 18:09:26] "GET /static/assets/arrow.png HTTP/1.1" 200 219567
+[04/Nov/2026 18:09:26] "GET /static/css/avatar_style.css HTTP/1.1" 200 2312
+[04/Nov/2026 18:09:26] "GET /static/assets/skip.png HTTP/1.1" 200 315424
+[04/Nov/2026 18:09:26] "GET /static/js/avatar_interaction.js HTTP/1.1" 200 8239
+[04/Nov/2026 18:09:26] "GET /static/Build/avatar-assistent.loader.js HTTP/1.1" 200 19013
+[04/Nov/2026 18:09:26] "GET /static/Build/avatar-assistent.framework.js HTTP/1.1" 200 426075
+[04/Nov/2026 18:09:26] "GET /api/budgets/ranking/?year=2021 HTTP/1.1" 200 1376
+[04/Nov/2026 18:09:26] "GET /static/Build/avatar-assistent.wasm HTTP/1.1" 200 30995714
+[04/Nov/2026 18:09:26] "GET /static/Build/avatar-assistent.data HTTP/1.1" 200 26135423
+[04/Nov/2026 18:11:12] "GET / HTTP/1.1" 200 49509
+[04/Nov/2026 18:11:12] "GET /static/css/frontend.css HTTP/1.1" 200 53612
+[04/Nov/2026 18:11:12] "GET /avatar/container/ HTTP/1.1" 200 1203
+[04/Nov/2026 18:11:12] "GET /avatar/interface/ HTTP/1.1" 200 719
+[04/Nov/2026 18:11:12] "GET /api/budgets/ranking/?year=2021 HTTP/1.1" 200 1376
+[04/Nov/2026 18:11:12] "GET /static/Build/avatar-assistent.data HTTP/1.1" 304 0
+[04/Nov/2026 18:11:18] "POST /i18n/setlang/ HTTP/1.1" 302 0
+[04/Nov/2026 18:11:18] "GET / HTTP/1.1" 200 50115
+[04/Nov/2026 18:11:18] "GET /static/css/frontend.css HTTP/1.1" 304 0
+[04/Nov/2026 18:11:18] "GET /media/attachments/thumbnails/Captura_de_tela_2023-03-01_190402.png HTTP/1.1" 200 26725
+[04/Nov/2026 18:11:18] "GET /media/attachments/thumbnails/Captura_de_tela_2023-03-01_190402_nOHRhUT.png HTTP/1.1" 200 26725
+[04/Nov/2026 18:11:18] "GET /media/attachments/thumbnails/Captura_de_tela_2023-03-01_190402_4T3W7Ql.png HTTP/1.1" 200 26725
+[04/Nov/2026 18:11:18] "GET /media/attachments/thumbnails/Captura_de_tela_2023-03-06_114954.png HTTP/1.1" 200 169078
+[04/Nov/2026 18:11:18] "GET /media/attachments/thumbnails/report-cover-results-2021-pt.jpg HTTP/1.1" 200 347761
+[04/Nov/2026 18:11:18] "GET /media/attachments/thumbnails/report-cover-questions-pt.jpg HTTP/1.1" 200 430438
+[04/Nov/2026 18:11:18] "GET /media/attachments/thumbnails/report-cover-methodology-pt.jpg HTTP/1.1" 200 412055
+[04/Nov/2026 18:11:18] "GET /avatar/container/ HTTP/1.1" 200 1203
+[04/Nov/2026 18:11:18] "GET /avatar/interface/ HTTP/1.1" 200 719
+[04/Nov/2026 18:11:18] "GET /api/budgets/ranking/?year=2021 HTTP/1.1" 200 1376
+[04/Nov/2026 18:11:18] "GET /static/Build/avatar-assistent.data HTTP/1.1" 304 0
+[04/Nov/2026 18:11:26] "GET /angola/ HTTP/1.1" 200 88231
+[04/Nov/2026 18:11:26] "GET /static/css/frontend.css HTTP/1.1" 304 0
+[04/Nov/2026 18:11:26] "GET /static/external/jquery.highlight.js HTTP/1.1" 200 1563
+[04/Nov/2026 18:11:26] "GET /static/img/loading-front.gif HTTP/1.1" 200 119130
+[04/Nov/2026 18:11:26] "GET /static/img/texture-2.png HTTP/1.1" 200 7980
+[04/Nov/2026 18:11:26] "GET /static/img/transparency.png HTTP/1.1" 200 386557
+[04/Nov/2026 18:11:26] "GET /static/img/bg_angola.png HTTP/1.1" 200 1396159
+[04/Nov/2026 18:11:26] "GET /avatar/container/ HTTP/1.1" 200 1203
+[04/Nov/2026 18:11:26] "GET /media/budgets/angola_expenses_functional_2021.json?nocache=1793826686911 HTTP/1.1" 200 82303
+[04/Nov/2026 18:11:26] "GET /avatar/interface/ HTTP/1.1" 200 719
+[04/Nov/2026 18:11:26] "GET /api/budgets/57/ HTTP/1.1" 200 141
+[04/Nov/2026 18:11:27] "GET /api/budgets/57/historical/?group=functional&budget_account=expenses&budget_account_id= HTTP/1.1" 200 565
+[04/Nov/2026 18:11:27] "GET /static/css/fonts/RobotoMono-VariableFont_wght.ttf HTTP/1.1" 200 182172
+[04/Nov/2026 18:11:27] "GET /static/css/fonts/Cera%20Pro%20Light.otf HTTP/1.1" 200 325336
+[04/Nov/2026 18:11:27] "GET /static/Build/avatar-assistent.data HTTP/1.1" 304 0
+[04/Nov/2026 18:12:22] "GET /timor-leste/ HTTP/1.1" 200 87842
+[04/Nov/2026 18:12:22] "GET /static/css/frontend.css HTTP/1.1" 200 53724
+[04/Nov/2026 18:12:22] "GET /static/img/bg_timor-leste.png HTTP/1.1" 200 1108237
+[04/Nov/2026 18:12:22] "GET /media/budgets/timor-leste_expenses_functional_2021.json?nocache=1793826742387 HTTP/1.1" 200 2
+[04/Nov/2026 18:12:22] "GET /avatar/container/ HTTP/1.1" 200 1203
+[04/Nov/2026 18:12:22] "GET /api/budgets/66/ HTTP/1.1" 200 145
+[04/Nov/2026 18:12:22] "GET /media/budgets/timor-leste_revenues_nature_2021.json?nocache=1793826742450 HTTP/1.1" 200 80947
+[04/Nov/2026 18:12:22] "GET /api/budgets/66/ HTTP/1.1" 200 145
+[04/Nov/2026 18:12:22] "GET /api/budgets/66/historical/?group=functional&budget_account=expenses&budget_account_id= HTTP/1.1" 200 473
+[04/Nov/2026 18:12:22] "GET /avatar/interface/ HTTP/1.1" 200 719
+[04/Nov/2026 18:12:22] "GET /api/budgets/66/historical/?group=nature&budget_account=revenues&budget_account_id= HTTP/1.1" 200 529
+[04/Nov/2026 18:12:23] "GET /static/Build/avatar-assistent.data HTTP/1.1" 304 0
+[04/Nov/2026 18:13:20] "GET /timor-leste/ HTTP/1.1" 200 88057
+[04/Nov/2026 18:13:20] "GET /static/css/frontend.css HTTP/1.1" 304 0
+[04/Nov/2026 18:13:20] "GET /media/budgets/timor-leste_expenses_functional_2021.json?nocache=1793826800137 HTTP/1.1" 200 2
+[04/Nov/2026 18:13:20] "GET /avatar/container/ HTTP/1.1" 200 1203
+[04/Nov/2026 18:13:20] "GET /api/budgets/66/ HTTP/1.1" 200 145
+[04/Nov/2026 18:13:20] "GET /media/budgets/timor-leste_revenues_nature_2021.json?nocache=1793826800195 HTTP/1.1" 200 80947
+[04/Nov/2026 18:13:20] "GET /api/budgets/66/ HTTP/1.1" 200 145
+[04/Nov/2026 18:13:20] "GET /api/budgets/66/historical/?group=functional&budget_account=expenses&budget_account_id= HTTP/1.1" 200 473
+[04/Nov/2026 18:13:20] "GET /avatar/interface/ HTTP/1.1" 200 719
+[04/Nov/2026 18:13:20] "GET /api/budgets/66/historical/?group=nature&budget_account=revenues&budget_account_id= HTTP/1.1" 200 529
+[04/Nov/2026 18:13:20] "GET /static/Build/avatar-assistent.data HTTP/1.1" 304 0

@@ -1387,6 +1387,27 @@ msgstr "Últimos orçamentos"
 msgid "Add new budget"
 msgstr "Adicionar novo orçamento"
 
+msgid "billion"
+msgstr "mil milhões"
+
+msgid "trillion"
+msgstr "biliões"
+
+msgid "quadrillion"
+msgstr "mil biliões"
+
+msgid "Data updated on %(updated)s"
+msgstr "Dados atualizados em %(updated)s"
+
+msgid "Long scale: thousand million = 10⁹; billion = 10¹²"
+msgstr "Escala longa: mil milhões = 10⁹; bilião = 10¹²"
+
+msgid "Access the data portal"
+msgstr "Acesse o Portal de dados"
+
+msgid "Access the analysis blog"
+msgstr "Acesse o Blog de análises"
+
 #~ msgid "Treemap data"
 #~ msgstr "Dados no treemap"
 
