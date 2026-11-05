@@ -315,8 +315,8 @@ h3 .arrow {
   color: #fff;
 }
 .header .header-cta-blog {
-  background-color: #f3f3f3;
-  color: #cacaca;
+  background-color: #0f2843;
+  color: #fff;
   border: 0;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -324,8 +324,8 @@ h3 .arrow {
   transition: color 0.25s ease;
 }
 .header .header-cta-blog:hover {
-  background-color: #0f2843;
-  color: #fff;
+  background-color: #cfcfcf;
+  color: #0f2843;
 }
 @media (max-width: 720px) {
   .header .header-nav {

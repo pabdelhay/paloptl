@@ -354,8 +354,8 @@ h3 {
   }
 
   .header-cta-blog {
-    background-color: #f3f3f3;
-    color: $icon_action_color;
+    background-color: $main_color;
+    color: #fff;
     border: 0;
     transition: background-color 0.25s ease, color 0.25s ease;
 
@@ -364,8 +364,8 @@ h3 {
     }
 
     &:hover {
-      background-color: $main_color;
-      color: #fff;
+      background-color: #cfcfcf;
+      color: $main_color;
     }
   }
 
