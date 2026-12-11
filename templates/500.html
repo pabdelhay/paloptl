@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% if LANGUAGE_CODE|slice:":2" == "en" %}Error 500{% else %}Erro 500{% endif %}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content_title %}
+<h1>{% if LANGUAGE_CODE|slice:":2" == "en" %}Error 500{% else %}Erro 500{% endif %}</h1>
+{% endblock %}
+
+{% block content %}
+<p>
+    {% if LANGUAGE_CODE|slice:":2" == "en" %}
+        An unexpected problem stopped this page from loading. Please try again in a few minutes.
+    {% else %}
+        Um problema inesperado impediu o carregamento desta página. Tente novamente dentro de alguns minutos.
+    {% endif %}
+</p>
+{% endblock %}
