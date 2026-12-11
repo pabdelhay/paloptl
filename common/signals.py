@@ -1,5 +1,7 @@
 from django.db import models, transaction
 
+from common.orphan_files import referenced_names_among
+
 
 def _files_to_delete(instance):
     removals = []
@@ -41,8 +43,12 @@ def delete_files_on_model_delete(sender, instance, **kwargs):
         return
 
     def _remove_files():
+        # Rows can share a file: with AWS_S3_FILE_OVERWRITE on, uploads with the
+        # same name were stored under the same key.
+        in_use = referenced_names_among(name for _, name in removals)
         for storage, name in removals:
-            storage.delete(name)
+            if name not in in_use:
+                storage.delete(name)
 
     # Wait until the surrounding transaction commits, so a rolled-back delete
     # does not remove a file the database row still points at.
