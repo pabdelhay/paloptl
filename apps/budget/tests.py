@@ -1,10 +1,17 @@
 import copy
 import csv
+import shutil
+import tempfile
+from io import StringIO
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.files import File
+from django.core.files.base import ContentFile
+from django.core.files.storage import FileSystemStorage
 from django.core.files.temp import NamedTemporaryFile
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 
 from apps.budget.choices import UploadCategoryChoices, UploadReportChoices, ExpenseGroupChoices
@@ -135,3 +142,88 @@ class BudgetAccountTestCase(TestCase):
         msg_is_ok = "different names for" in error_msg
         self.assertEqual(msg_is_ok, True,
                          msg="Error msg should contain 'different names for...'")
+
+
+class CleanupBudgetJsonFilesTests(TestCase):
+    def setUp(self):
+        call_command('create_countries', stdout=StringIO())
+        self.angola = Country.objects.get(slug='angola')
+        self.sao_tome = Country.objects.get(slug='sao-tome-e-principe')
+        self.tmpdir = tempfile.mkdtemp()
+        self.storage = FileSystemStorage(location=self.tmpdir)
+        storage_patch = patch(
+            'apps.budget.management.commands.cleanup_budget_json_files.default_storage', self.storage
+        )
+        storage_patch.start()
+        self.addCleanup(storage_patch.stop)
+        self.addCleanup(shutil.rmtree, self.tmpdir, ignore_errors=True)
+
+    def _write_cache_files(self, country, year):
+        """Store the cache files a budget of this country and year would write."""
+        paths = [path.replace('\\', '/') for path in Budget(country=country, year=year).json_cache_paths()]
+        for path in paths:
+            self.storage.save(path, ContentFile(b'{}'))
+        return paths
+
+    def _run(self, *args):
+        output = StringIO()
+        call_command('cleanup_budget_json_files', *args, stdout=output)
+        return output.getvalue()
+
+    def test_command_lists_files_without_a_budget_and_deletes_nothing_by_default(self):
+        Budget.objects.create(country=self.angola, year=2020)
+        self._write_cache_files(self.angola, 2020)
+        orphans = self._write_cache_files(self.angola, 2019)
+
+        text = self._run()
+
+        for path in orphans:
+            self.assertIn(f'Would delete {path}', text)
+            self.assertTrue(self.storage.exists(path))
+        self.assertIn('Would delete 4 files.', text)
+
+    def test_delete_removes_only_the_files_without_a_budget(self):
+        Budget.objects.create(country=self.angola, year=2020)
+        Budget.objects.create(country=self.angola, year=2021, is_active=False)
+        Budget.objects.create(country=self.sao_tome, year=2019)
+        kept = (
+            self._write_cache_files(self.angola, 2020)
+            + self._write_cache_files(self.angola, 2021)
+            + self._write_cache_files(self.sao_tome, 2019)
+        )
+        # Same year as a São Tomé budget and same country as the Angola ones.
+        orphans = self._write_cache_files(self.angola, 2019) + self._write_cache_files(self.sao_tome, 2020)
+        # Names used before expenses and revenues existed.
+        kept.append(self.storage.save('budgets/angola_functions_2020.json', ContentFile(b'{}')))
+        orphans.append(self.storage.save('budgets/angola_agencies_2015.json', ContentFile(b'{}')))
+        other = self.storage.save('budgets/notes.json', ContentFile(b'{}'))
+
+        text = self._run('--delete')
+
+        self.assertIn('Deleted 9 files.', text)
+        self.assertIn('Left 1 file alone', text)
+        for path in orphans:
+            self.assertFalse(self.storage.exists(path), path)
+        for path in kept + [other]:
+            self.assertTrue(self.storage.exists(path), path)
+
+        self.assertIn('No cache files without a budget found.', self._run('--delete'))
+
+    def test_delete_refuses_when_most_cache_files_have_no_budget(self):
+        # What a run against another environment's database looks like.
+        orphans = self._write_cache_files(self.angola, 2020)
+
+        with self.assertRaisesMessage(CommandError, 'Nothing was deleted. 4 of 4 cache files (100%)'):
+            self._run('--delete')
+
+        for path in orphans:
+            self.assertTrue(self.storage.exists(path))
+        self.assertIn('--delete would refuse', self._run())
+
+        self._run('--delete', '--max-delete-percent', '100')
+
+        for path in orphans:
+            self.assertFalse(self.storage.exists(path))
+
+    def test_command_finds_nothing_when_the_cache_folder_does_not_exist(self):
+        self.assertIn('No cache files without a budget found.', self._run('--delete'))
