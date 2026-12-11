@@ -93,6 +93,26 @@ class Budget(CountryMixin, models.Model):
 
         budget_summary.save()
 
+    def iter_json_cache_files(self):
+        """
+        Yield (account name, group, storage path) for this budget's JSON cache.
+
+        Paths match the files written by update_json_files and read by the public page:
+            budgets/{country}_{expenses|revenues}_{group}_{year}.json
+        """
+        groups_by_account = {
+            'expense': ExpenseGroupChoices,
+            'revenue': RevenueGroupChoices,
+        }
+        for model_name, groups in groups_by_account.items():
+            account_name = f'{model_name}s'
+            for group in groups:
+                file_name = f'{self.country.slug}_{account_name}_{group}_{self.year}.json'
+                yield account_name, group, os.path.join('budgets', file_name)
+
+    def json_cache_paths(self):
+        return [path for _, _, path in self.iter_json_cache_files()]
+
     def update_json_files(self):
         """
         Get data from ['/budgets/{id}/expenses/?group={group}', '/budgets/{id}/revenues/?group={group}'] and create
@@ -104,23 +124,12 @@ class Budget(CountryMixin, models.Model):
                 angola_revenues_nature_2020.json
                 angola_revenues_source_2020.json
         """
-        groups_dict = {
-            'expense': ExpenseGroupChoices,
-            'revenue': RevenueGroupChoices
-        }
-        budget_accounts = [self.expenses, self.revenues]
-        for budget_account_qs in budget_accounts:
-            budget_account_name = budget_account_qs.model._meta.model_name  # ['expense', 'revenue']
-            budget_account_name_for_api = f'{budget_account_name}s'
-            groups = groups_dict[budget_account_name]
-            for group in groups:
-                file_name = f'{self.country.slug}_{budget_account_name_for_api}_{group}_{self.year}.json'
-                file_path = os.path.join('budgets', file_name)
-                url = f'{settings.SITE_URL}api/budgets/{self.id}/{budget_account_name_for_api}/?group={group}'
-                with default_storage.open(file_path, 'w') as outfile:
-                    response = requests.get(url)
-                    data = response.json()
-                    json.dump(data, outfile)
+        for account_name, group, file_path in self.iter_json_cache_files():
+            url = f'{settings.SITE_URL}api/budgets/{self.id}/{account_name}/?group={group}'
+            with default_storage.open(file_path, 'w') as outfile:
+                response = requests.get(url)
+                data = response.json()
+                json.dump(data, outfile)
 
     def update_csv_file(self):
         """

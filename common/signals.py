@@ -1,27 +1,42 @@
 from django.db import models, transaction
 
 
-def delete_files_on_model_delete(sender, instance, **kwargs):
-    """Delete FileField and ImageField objects from storage after the row is removed.
-
-    Model.delete() and QuerySet.delete() remove the database row only. With
-    S3-backed storage that leaves the object in the bucket.
-    """
+def _files_to_delete(instance):
     removals = []
     seen = set()
-    for field in instance._meta.fields:
-        if not isinstance(field, models.FileField):
-            continue
-        name = getattr(instance, field.name).name
+
+    def add(storage, name):
         if not name:
-            continue
-        storage = field.storage
+            return
         key = (id(storage), name)
         if key in seen:
-            continue
+            return
         seen.add(key)
         removals.append((storage, name))
 
+    for field in instance._meta.fields:
+        if isinstance(field, models.FileField):
+            add(field.storage, getattr(instance, field.name).name)
+
+    # Resolve cache paths now. on_commit runs after the transaction, when a
+    # cascaded country delete may already have removed the row we need for the slug.
+    cache_paths = getattr(instance, 'json_cache_paths', None)
+    if cache_paths:
+        from django.core.files.storage import default_storage
+        for path in cache_paths():
+            add(default_storage, path)
+
+    return removals
+
+
+def delete_files_on_model_delete(sender, instance, **kwargs):
+    """Delete stored files after the row is removed.
+
+    Model.delete() and QuerySet.delete() remove the database row only. With
+    S3-backed storage that leaves the object in the bucket. Budget JSON cache
+    files are included, even though they are not stored on a FileField.
+    """
+    removals = _files_to_delete(instance)
     if not removals:
         return
 

@@ -2,6 +2,7 @@ import io
 import shutil
 import tempfile
 from io import StringIO
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -33,6 +34,8 @@ class DeleteStoredFileTests(TransactionTestCase):
         self.budget = Budget.objects.create(country=self.country, year=2020)
         self.tmpdir = tempfile.mkdtemp()
         self.storage = FileSystemStorage(location=self.tmpdir)
+        self._storage_patch = patch('django.core.files.storage.default_storage', self.storage)
+        self._storage_patch.start()
         self._original_storages = []
         for model in (Upload, Attachment, Budget):
             for field in model._meta.fields:
@@ -41,9 +44,14 @@ class DeleteStoredFileTests(TransactionTestCase):
                     field.storage = self.storage
 
     def tearDown(self):
+        self._storage_patch.stop()
         for field, storage in self._original_storages:
             field.storage = storage
         shutil.rmtree(self.tmpdir, ignore_errors=True)
+
+    def _write_cache_files(self, budget):
+        for path in budget.json_cache_paths():
+            self.storage.save(path, ContentFile(b'{}'))
 
     def _upload(self, name='report.csv'):
         return Upload.objects.create(
@@ -80,6 +88,38 @@ class DeleteStoredFileTests(TransactionTestCase):
         self.budget.delete()
 
         self.assertFalse(self.storage.exists(name))
+
+    def test_deleting_a_budget_removes_its_json_cache_files(self):
+        self._write_cache_files(self.budget)
+        other = Budget.objects.create(country=self.country, year=2021)
+        self._write_cache_files(other)
+        deleted_paths = self.budget.json_cache_paths()
+        kept_paths = other.json_cache_paths()
+
+        self.budget.delete()
+
+        self.assertEqual(
+            sorted(path.replace('\\', '/') for path in deleted_paths),
+            [
+                'budgets/angola_expenses_functional_2020.json',
+                'budgets/angola_expenses_organic_2020.json',
+                'budgets/angola_revenues_nature_2020.json',
+                'budgets/angola_revenues_source_2020.json',
+            ],
+        )
+        for path in deleted_paths:
+            self.assertFalse(self.storage.exists(path))
+        for path in kept_paths:
+            self.assertTrue(self.storage.exists(path))
+
+    def test_queryset_delete_removes_json_cache_files(self):
+        self._write_cache_files(self.budget)
+        paths = self.budget.json_cache_paths()
+
+        Budget.objects.filter(pk=self.budget.pk).delete()
+
+        for path in paths:
+            self.assertFalse(self.storage.exists(path))
 
     def test_deleting_an_attachment_removes_file_and_thumbnail(self):
         attachment = Attachment.objects.create(
