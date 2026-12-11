@@ -14,6 +14,26 @@ from apps.geo.models import Country
 from common.methods import get_rates
 
 
+def code_as_text(value):
+    """Official codes stay text, including values that look numeric (for example "01")."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def official_codes(budget_account):
+    """
+    Map a budget account to (category_code, subcategory_code).
+    Level 0 is the category. Level 1 is the subcategory and keeps its parent's category code.
+    """
+    if budget_account.level == 1:
+        parent = budget_account.parent
+        category_code = code_as_text(parent.code) if parent is not None else None
+        return category_code, code_as_text(budget_account.code)
+    return code_as_text(budget_account.code), None
+
+
 class CountrySerializer(serializers.ModelSerializer):
     class Meta:
         model = Country
@@ -46,6 +66,8 @@ class BudgetAccountSerializer(serializers.ModelSerializer):
     execution_aggregated = serializers.SerializerMethodField()
     execution_percentage = serializers.SerializerMethodField()
     has_budget = serializers.SerializerMethodField()
+    category_code = serializers.SerializerMethodField()
+    subcategory_code = serializers.SerializerMethodField()
 
     def __init__(self, instance, no_children=False, *args, **kwargs):
         super().__init__(instance, *args, **kwargs)
@@ -53,16 +75,23 @@ class BudgetAccountSerializer(serializers.ModelSerializer):
             self.fields.pop('children')
 
     class Meta:
-        fields = ('id', 'name', 'initial_budget_investment', 'initial_budget_operation', 'initial_budget_aggregated',
+        fields = ('id', 'name', 'category_code', 'subcategory_code',
+                  'initial_budget_investment', 'initial_budget_operation', 'initial_budget_aggregated',
                   'budget_investment', 'budget_operation', 'budget_aggregated',
                   'execution_investment', 'execution_operation', 'execution_aggregated', 'execution_percentage',
                   'last_update', 'children', 'color', 'color_hover', 'parent_id', 'level', 'tree_id', 'has_budget')
+
+    def get_category_code(self, obj):
+        return official_codes(obj)[0]
+
+    def get_subcategory_code(self, obj):
+        return official_codes(obj)[1]
 
     def get_children(self, obj):
         if obj.level == 1:
             # For level 1, we return children as itself.
             return [self.__class__(instance=obj, no_children=True).data]
-        qs = obj.get_descendants(include_self=False).order_by('-budget_aggregated')
+        qs = obj.get_descendants(include_self=False).select_related('parent').order_by('-budget_aggregated')
         return self.__class__(instance=qs, many=True).data
 
     def get_initial_budget_investment(self, obj):
@@ -131,7 +160,8 @@ class BudgetAccountSerializer(serializers.ModelSerializer):
 
 class BudgetAccountLeafSerializer(BudgetAccountSerializer):
     class Meta:
-        fields = ('id', 'name', 'initial_budget_investment', 'initial_budget_operation', 'initial_budget_aggregated',
+        fields = ('id', 'name', 'category_code', 'subcategory_code',
+                  'initial_budget_investment', 'initial_budget_operation', 'initial_budget_aggregated',
                   'budget_investment', 'budget_operation', 'budget_aggregated',
                   'execution_investment', 'execution_operation', 'execution_aggregated', 'execution_percentage',
                   'last_update', 'color', 'color_hover', 'parent_id', 'level', 'tree_id')
@@ -169,6 +199,9 @@ class HistoricalSerializer(serializers.Serializer):
     data = HistoricalDataSerializer()
     name = serializers.CharField()
     id = serializers.IntegerField()
+    code = serializers.CharField(allow_null=True, required=False)
+    category_code = serializers.CharField(allow_null=True, required=False)
+    subcategory_code = serializers.CharField(allow_null=True, required=False)
 
 
 class RankingParamsSerializer(serializers.Serializer):
@@ -295,12 +328,19 @@ class BudgetViewset(ReadOnlyModelViewSet):
             budget_account_model = Revenue
         budget_account_model_name = budget_account_model.get_model_name()  # 'expense' or 'revenue'
 
-        data = {'code': None, 'name': None, 'data': []}
+        data = {
+            'code': None,
+            'category_code': None,
+            'subcategory_code': None,
+            'name': None,
+            'data': [],
+        }
 
         if budget_account_id:
             # Get historical data from a specific budget.
-            budget_account = budget_account_model.objects.select_related('budget').get(id=budget_account_id)
-            code = budget_account.code
+            budget_account = budget_account_model.objects.select_related('budget', 'parent').get(id=budget_account_id)
+            code = code_as_text(budget_account.code)
+            category_code, subcategory_code = official_codes(budget_account)
             name = budget_account.name
             parent = budget_account.parent
 
@@ -329,6 +369,8 @@ class BudgetViewset(ReadOnlyModelViewSet):
             # Get aggregated historical data for the country.
             name = country.name
             code = None
+            category_code = None
+            subcategory_code = None
             qs = BudgetSummary.objects.filter(budget__country=country).values(year=F('budget__year')) \
                 .annotate(budget_aggregated=F(f'{budget_account_model_name}_{group}_budget'),
                           execution_aggregated=F(f'{budget_account_model_name}_{group}_execution'),
@@ -340,6 +382,8 @@ class BudgetViewset(ReadOnlyModelViewSet):
 
         data['name'] = name
         data['code'] = code
+        data['category_code'] = category_code
+        data['subcategory_code'] = subcategory_code
         data['data'] = data_serializer.data
         serializer = HistoricalSerializer(data=data)
 

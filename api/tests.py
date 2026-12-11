@@ -246,3 +246,75 @@ class APITestCase(TestCase):
 
         self.assertEqual(result_json[0]["budget_expense"], 29, msg="Unexpected line number")
         self.assertEqual(result_json[0]["budget_revenue"], 35, msg="Unexpected line number")
+
+    def test_official_codes_are_text_on_budget_accounts(self):
+        category = Expense.objects.create(
+            budget=self.budget, group=ExpenseGroupChoices.FUNCTIONAL,
+            name="Health", code="01", budget_aggregated=100,
+        )
+        subcategory = Expense.objects.create(
+            budget=self.budget, group=ExpenseGroupChoices.FUNCTIONAL,
+            name="Hospitals", code="01.02", parent=category, budget_aggregated=40,
+        )
+        Expense.objects.create(
+            budget=self.budget, group=ExpenseGroupChoices.FUNCTIONAL,
+            name="Uncoded", code=None, budget_aggregated=10,
+        )
+
+        response = self.client.get(
+            self.get_api_url(f'/budgets/{self.budget.id}/expenses/'),
+            {'group': ExpenseGroupChoices.FUNCTIONAL},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        rows = {row['name']: row for row in response.json()}
+
+        health = rows['Health']
+        self.assertEqual(health['category_code'], '01')
+        self.assertIsInstance(health['category_code'], str)
+        self.assertIsNone(health['subcategory_code'])
+
+        hospitals = next(child for child in health['children'] if child['id'] == subcategory.id)
+        self.assertEqual(hospitals['category_code'], '01')
+        self.assertEqual(hospitals['subcategory_code'], '01.02')
+        self.assertIsInstance(hospitals['subcategory_code'], str)
+        nested = hospitals['children'][0]
+        self.assertEqual(nested['category_code'], '01')
+        self.assertEqual(nested['subcategory_code'], '01.02')
+
+        self.assertIsNone(rows['Uncoded']['category_code'])
+        self.assertIsNone(rows['Uncoded']['subcategory_code'])
+
+        revenue = Revenue.objects.create(
+            budget=self.budget, group=RevenueGroupChoices.SOURCE,
+            name="Taxes", code="1", budget_aggregated=50,
+        )
+        revenue_child = Revenue.objects.create(
+            budget=self.budget, group=RevenueGroupChoices.SOURCE,
+            name="Income tax", code="1.1", parent=revenue, budget_aggregated=20,
+        )
+        response = self.client.get(
+            self.get_api_url(f'/budgets/{self.budget.id}/revenues/'),
+            {'group': RevenueGroupChoices.SOURCE},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        taxes = next(row for row in response.json() if row['id'] == revenue.id)
+        self.assertEqual(taxes['category_code'], '1')
+        self.assertIsInstance(taxes['category_code'], str)
+        income_tax = next(child for child in taxes['children'] if child['id'] == revenue_child.id)
+        self.assertEqual(income_tax['category_code'], '1')
+        self.assertEqual(income_tax['subcategory_code'], '1.1')
+
+        historical = self.client.get(
+            self.get_api_url(f'/budgets/{self.budget.id}/historical/'),
+            {
+                'group': ExpenseGroupChoices.FUNCTIONAL,
+                'budget_account': 'expenses',
+                'budget_account_id': subcategory.id,
+            },
+        )
+        self.assertEqual(historical.status_code, status.HTTP_200_OK)
+        payload = historical.json()
+        self.assertEqual(payload['category_code'], '01')
+        self.assertEqual(payload['subcategory_code'], '01.02')
+        self.assertIsInstance(payload['category_code'], str)
+        self.assertIsInstance(payload['subcategory_code'], str)
