@@ -22,6 +22,9 @@ def get_upload_path(instance, filename):
     return os.path.join('reports', budget.country.slug, str(budget.year), filename)
 
 
+get_upload_path.storage_prefix = 'reports'
+
+
 def empty_string_to_none(row):
     for k, v in row.items():
         row[k] = row[k].strip()
